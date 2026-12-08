@@ -8,6 +8,19 @@ outside this repository. Deterministic: the same output every run.
 
 import os
 
+# Why the formula is shaped this way:
+# - The three [BRACKET] slots ([APP], [ONE-LINE GOAL], [STACK]) are the
+#   only things the caller fills in, so one prompt works for a CLI, a web
+#   app or a library without rewriting the rules.
+# - The four non-negotiables are ordered by failure cost: loose types hide
+#   bugs at compile time, swallowed errors hide them at runtime, untested
+#   branches hide them in production, and a skipped gate lets all three
+#   ship. The gate is therefore the last rule and the hardest to satisfy.
+# - "Verify before you call it shipped" is the anti-hallucination clause:
+#   the model must show commands and their passing output, not assert
+#   success from memory. Ambiguity defaults to the safest reading so a
+#   vague requirement can never silently weaken a rule above it.
+
 ENTRY = (
     "You are a senior TypeScript engineer. Build [APP] \u2014 [ONE-LINE GOAL] "
     "\u2014 using [STACK]. Non-negotiable: 1) Strict types: tsconfig strict on. "
